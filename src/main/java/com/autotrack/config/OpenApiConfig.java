@@ -14,6 +14,6 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("AutoTrack API")
                         .version("1.0.0")
-                        .description("Rest API for managing vehicles, service records and maintenance reminders."));
+                        .description("REST API for managing vehicles, service records and maintenance reminders."));
     }
 }
