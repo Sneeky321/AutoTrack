@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AutoTrack - Manage your vehicles and service history">
+    <title>AutoTrack | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">A</span>
+                <span>AutoTrack</span>
+            </div>
+
+            <nav class="navigation">
+                <a href="#" class="nav-link active">
+                    <span>▦</span>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link">
+                    <span>🚗</span>
+                    Vehicles
+                </a>
+                <a href="#" class="nav-link">
+                    <span>◷</span>
+                    Service History
+                </a>
+                <a href="#" class="nav-link">
+                    <span>♧</span>
+                    Reminders
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>AutoTrack</span>
+                <span>Version 1.0.0</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="topbar-label">OVERVIEW</p>
+                    <h1>Dashboard</h1>
+                </div>
+            </header>
+
+            <section class="dashboard">
+                <div class="welcome-section">
+                    <h2>Welcome to AutoTrack</h2>
+                    <p>All your vehicle information in one place.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <p>Total Vehicles</p>
+                        <h3 id="total-vehicles">-</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Total Service Costs</p>
+                        <h3 id="total-cost">-</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>This Month</p>
+                        <h3 id="monthly-cost">-</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Requiring Attention</p>
+                        <h3 id="pending-reminders">-</h3>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <section class="panel cost-panel">
+                        <div class="panel-header">
+                            <h2>Service Costs</h2>
+                            <span>Last 6 months</span>
+                        </div>
+                        <div id="cost-chart" class="chart-container"></div>
+                    </section>
+
+                    <section class="panel reminders-panel">
+                        <div class="panel-header">
+                            <h2>Reminders</h2>
+                            <a href="#">View all</a>
+                        </div>
+                        <div id="reminders-list"></div>
+                    </section>
+                </div>
+
+                <section class="panel vehicles-panel">
+                    <div class="panel-header">
+                        <h2>Your Vehicles</h2>
+                        <a href="#">View all</a>
+                    </div>
+                    <div id="vehicles-list"></div>
+                </section>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
