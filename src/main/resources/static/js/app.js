@@ -247,3 +247,58 @@ navigationLinks.forEach(link => {
         link.classList.add("active");
     });
 });
+
+const addVehicleButton = document.getElementById("add-vehicle-btn");
+const vehicleFormContainer = document.getElementById("vehicle-form-container");
+const closeVehicleFormButton = document.getElementById("close-vehicle-form");
+const cancelVehicleFormButton = document.getElementById("cancel-vehicle-form");
+
+addVehicleButton.addEventListener("click", () => {
+   vehicleFormContainer.hidden = false;
+});
+
+function closeVehicleForm(){
+    vehicleFormContainer.hidden = true;
+}
+
+closeVehicleFormButton.addEventListener("click", closeVehicleForm);
+cancelVehicleFormButton.addEventListener("click", closeVehicleForm);
+
+const vehicleForm = document.getElementById("vehicle-form");
+const vehicleFormError = document.getElementById("vehicle-form-error");
+
+vehicleForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const vehicle = {
+        brand: document.getElementById("brand").value.trim(),
+        model: document.getElementById("model").value.trim(),
+        registrationNumber: document.getElementById("registration-number").value.trim(),
+        productionYear: Number(document.getElementById("production-year").value),
+        currentMileage: Number(document.getElementById("current-mileage").value)
+    };
+
+    try {
+        const response = await fetch("/api/vehicles", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(vehicle)
+        });
+
+        if(!response.ok){
+            const error = await response.json();
+            throw new Error(error.message || "Failed to add vehicle");
+        }
+
+        vehicleForm.reset();
+        vehicleFormError.textContent = "";
+        closeVehicleForm();
+
+        await loadVehicles();
+
+    } catch (error) {
+        vehicleFormError.textContent = error.message;
+    }
+});
