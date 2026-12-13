@@ -201,13 +201,53 @@ function updateAllVehiclesList(vehicles){
             <td>${vehicle.productionYear}</td>
             <td>${vehicle.currentMileage.toLocaleString("en-GB")} km</td>
             <td>
-                <button class="action-button edit-button">Edit</button>
-                <button class="action-button delete-button">Delete</button>
+                <button class="action-button edit-button"
+                        onclick="editVehicle(${vehicle.id})">
+                    Edit
+                </button>
+                <button class="action-button delete-button">
+                    Delete
+                </button>
             </td>
         `;
 
         vehiclesList.appendChild(row);
     });
+}
+
+async function editVehicle(vehicleId) {
+    try {
+        const response = await fetch(`/api/vehicles/${vehicleId}`);
+
+        if(!response.ok){
+            throw new Error("Failed to load vehicle data");
+        }
+
+        const vehicle = await response.json();
+
+        editingVehicleId = vehicle.id;
+
+        document.getElementById("brand").value = vehicle.brand;
+        document.getElementById("model").value = vehicle.model;
+        document.getElementById("registration-number").value =
+            vehicle.registrationNumber;
+        document.getElementById("production-year").value =
+            vehicle.productionYear;
+        document.getElementById("current-mileage").value =
+            vehicle.currentMileage;
+
+        document.getElementById("vehicle-form-title").textContent =
+            "Edit Vehicle";
+
+        document.getElementById("save-vehicle-button").textContent =
+            "Update Vehicle";
+
+        vehicleFormError.textContent = "";
+        vehicleFormContainer.hidden = false;
+
+    } catch(error){
+        console.error("Vehicle editing error:", error);
+    }
 }
 
 function formatMonth(month){
@@ -252,6 +292,7 @@ const addVehicleButton = document.getElementById("add-vehicle-btn");
 const vehicleFormContainer = document.getElementById("vehicle-form-container");
 const closeVehicleFormButton = document.getElementById("close-vehicle-form");
 const cancelVehicleFormButton = document.getElementById("cancel-vehicle-form");
+let editingVehicleId = null;
 
 addVehicleButton.addEventListener("click", () => {
    vehicleFormContainer.hidden = false;
@@ -259,6 +300,15 @@ addVehicleButton.addEventListener("click", () => {
 
 function closeVehicleForm(){
     vehicleFormContainer.hidden = true;
+    vehicleForm.reset();
+    vehicleFormError.textContent = "";
+    editingVehicleId = null;
+
+    document.getElementById("vehicle-form-title").textContent =
+        "Add New Vehicle";
+
+    document.getElementById("save-vehicle-button").textContent =
+        "Save Vehicle";
 }
 
 closeVehicleFormButton.addEventListener("click", closeVehicleForm);
@@ -278,25 +328,32 @@ vehicleForm.addEventListener("submit", async event => {
         currentMileage: Number(document.getElementById("current-mileage").value)
     };
 
+    const isEditing = editingVehicleId !== null;
+
+    const url = isEditing
+        ? `/api/vehicles/${editingVehicleId}`
+        : "/api/vehicles";
+
+    const method = isEditing ? "PUT" : "POST";
+
     try {
-        const response = await fetch("/api/vehicles", {
-            method: "POST",
+        const response = await fetch(url, {
+            method: method,
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(vehicle)
         });
 
-        if(!response.ok){
+        if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.message || "Failed to add vehicle");
+            throw new Error(error.message || "Failed to save vehicle");
         }
 
-        vehicleForm.reset();
-        vehicleFormError.textContent = "";
         closeVehicleForm();
 
         await loadVehicles();
+        await loadDashboard();
 
     } catch (error) {
         vehicleFormError.textContent = error.message;
