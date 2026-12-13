@@ -1,5 +1,6 @@
 package com.autotrack.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -50,5 +51,17 @@ public class GlobalExceptionHandler{
         return ResponseEntity.badRequest().body(
                 Map.of("message", exception.getMessage())
         );
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "message",
+                        "Cannot delete this vehicle because it has related service records or reminders."
+                ));
     }
 }

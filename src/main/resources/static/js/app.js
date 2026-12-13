@@ -205,7 +205,8 @@ function updateAllVehiclesList(vehicles){
                         onclick="editVehicle(${vehicle.id})">
                     Edit
                 </button>
-                <button class="action-button delete-button">
+                <button class="action-button delete-button"
+                        onclick="deleteVehicle(${vehicle.id})">
                     Delete
                 </button>
             </td>
@@ -247,6 +248,33 @@ async function editVehicle(vehicleId) {
 
     } catch(error){
         console.error("Vehicle editing error:", error);
+    }
+}
+
+async function deleteVehicle(vehicleId){
+    const confirmed = confirm(
+        "Are you sure you want to delete this vehicle?"
+    );
+
+    if(!confirmed){
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/vehicles/${vehicleId}`, {
+            method: "DELETE"
+        });
+
+        if(!response.ok){
+            const error = await response.json();
+            throw new Error(error.message || "Failed to delete vehicle");
+        }
+
+        await loadVehicles();
+        await loadDashboard();
+
+    } catch (error) {
+        alert(error.message);
     }
 }
 
