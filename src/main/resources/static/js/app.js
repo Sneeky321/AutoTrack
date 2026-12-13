@@ -175,3 +175,24 @@ function formatCurrency(amount) {
 }
 
 loadDashboard();
+
+const navigationLinks = document.querySelectorAll(".nav-link");
+const pageViews = document.querySelectorAll(".page-view");
+
+navigationLinks.forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+
+        const selectedView = link.dataset.view;
+
+        pageViews.forEach(view => {
+            view.hidden = view.id !== `${selectedView}-view`;
+        });
+
+        navigationLinks.forEach(navLink => {
+            navLink.classList.remove("active");
+        });
+
+        link.classList.add("active");
+    });
+});

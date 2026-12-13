@@ -17,19 +17,19 @@
             </div>
 
             <nav class="navigation">
-                <a href="#" class="nav-link active">
+                <a href="#" class="nav-link active" data-view="dashboard">
                     <span>▦</span>
                     Dashboard
                 </a>
-                <a href="#" class="nav-link">
+                <a href="#" class="nav-link" data-view="vehicles">
                     <span>⛟</span>
                     Vehicles
                 </a>
-                <a href="#" class="nav-link">
+                <a href="#" class="nav-link" data-view="service-history">
                     <span>◷</span>
                     Service History
                 </a>
-                <a href="#" class="nav-link">
+                <a href="#" class="nav-link" data-view="reminders">
                     <span>♧</span>
                     Reminders
                 </a>
@@ -49,7 +49,7 @@
                 </div>
             </header>
 
-            <section class="dashboard">
+            <section class="dashboard page-view" id="dashboard-view">
                 <div class="welcome-section">
                     <h2>Welcome to AutoTrack</h2>
                     <p>All your vehicle information in one place.</p>
@@ -101,6 +101,28 @@
                         <a href="#">View all</a>
                     </div>
                     <div id="vehicles-list"></div>
+                </section>
+            </section>
+
+            <section class="vehicles-page page-view" id="vehicles-view" hidden>
+                <div class="page-header">
+                    <div>
+                        <h2>Your Vehicles</h2>
+                        <p>Manage all your vehicles in one place.</p>
+                    </div>
+
+                    <button id="add-vehicle-btn" class="primary-button">
+                        + Add Vehicle
+                    </button>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>All Vehicles</h2>
+                        <span id="vehicle-count">0 vehicles</span>
+                    </div>
+
+                    <div id="all-vehicles-list"></div>
                 </section>
             </section>
         </main>
