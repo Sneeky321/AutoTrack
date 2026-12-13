@@ -30,6 +30,8 @@ function updateStatistics(data) {
 
     document.getElementById("pending-reminders").textContent =
         data.remindersRequiringAttention;
+
+    updateVehiclesList(data.vehicles);
 }
 
 function updateCostChart(monthlyCosts){
@@ -97,6 +99,7 @@ function updateRemindersList(reminders, vehicles){
                 <p>No reminders requiring attention.</p>
             </div>
         `;
+        return;
     }
 
     reminders.forEach(reminder => {
@@ -121,6 +124,39 @@ function updateRemindersList(reminders, vehicles){
         `;
 
         remindersList.appendChild(reminderElement);
+    });
+}
+
+function updateVehiclesList(vehicles){
+    const vehiclesList = document.getElementById("vehicles-list");
+
+    vehiclesList.innerHTML = "";
+
+    if(vehiclesList.length === 0) {
+        vehiclesList.innerHTML = `
+            <div class="empty-state">
+                <p>No vehicles added yet.</p>
+            </div>
+        `;
+        return;
+    }
+
+    vehicles.forEach(vehicle => {
+       const vehicleElement = document.createElement("div");
+       vehicleElement.className = "vehicle-item";
+
+       vehicleElement.innerHTML = `
+            <div class="vehicle-info">
+                <div class="vehicle-icon">⛟</div>
+                <div>
+                    <h3>${vehicle.brand} ${vehicle.model}</h3>
+                    <p>Current mileage: ${vehicle.currentMileage.toLocaleString("en-GB")} km</p>
+                </div>
+            </div>
+            <span class="vehicle-id">#${vehicle.id}</span> 
+       `;
+
+       vehiclesList.appendChild(vehicleElement);
     });
 }
 

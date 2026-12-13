@@ -417,3 +417,48 @@ a {
     font-size: 13px;
 }
 
+.vehicle-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.vehicle-item:last-child {
+    border-bottom: none;
+}
+
+.vehicle-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.vehicle-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.vehicle-info h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.vehicle-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.vehicle-id {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
