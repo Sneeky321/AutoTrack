@@ -1,5 +1,6 @@
 package com.autotrack.vehicle;
 
+import com.autotrack.exception.DuplicateRegistrationNumberException;
 import com.autotrack.vehicle.dto.VehicleRequestDTO;
 import com.autotrack.vehicle.dto.VehicleResponseDTO;
 import com.autotrack.exception.VehicleNotFoundException;
@@ -55,7 +56,15 @@ public class VehicleService {
     }
 
     public VehicleResponseDTO addVehicle(VehicleRequestDTO dto){
+        String registrationNumber =
+                normalizeRegistrationNumber(dto.getRegistrationNumber());
+
+        if(vehicleRepository.existsByRegistrationNumber(registrationNumber)){
+            throw new DuplicateRegistrationNumberException(registrationNumber);
+        }
+
         Vehicle vehicle = mapToEntity(dto);
+        vehicle.setRegistrationNumber(registrationNumber);
 
         Vehicle savedVehicle = vehicleRepository.save(vehicle);
 
@@ -68,7 +77,17 @@ public class VehicleService {
 
         vehicle.setBrand(dto.getBrand());
         vehicle.setModel(dto.getModel());
-        vehicle.setRegistrationNumber(dto.getRegistrationNumber());
+
+        String registrationNumber =
+                normalizeRegistrationNumber(dto.getRegistrationNumber());
+
+        if (vehicleRepository.existsByRegistrationNumberAndIdNot(
+                registrationNumber, id)) {
+            throw new DuplicateRegistrationNumberException(registrationNumber);
+        }
+
+        vehicle.setRegistrationNumber(registrationNumber);
+
         vehicle.setProductionYear(dto.getProductionYear());
         vehicle.setCurrentMileage(dto.getCurrentMileage());
 
@@ -81,5 +100,11 @@ public class VehicleService {
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new VehicleNotFoundException(id));
         vehicleRepository.delete(vehicle);
+    }
+
+    private String normalizeRegistrationNumber(String registrationNumber){
+        return registrationNumber
+                .replaceAll("\\s+", "")
+                .toUpperCase();
     }
 }

@@ -42,4 +42,13 @@ public class GlobalExceptionHandler{
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+
+    @ExceptionHandler(DuplicateRegistrationNumberException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateRegistrationNumber(
+            DuplicateRegistrationNumberException exception){
+
+        return ResponseEntity.badRequest().body(
+                Map.of("message", exception.getMessage())
+        );
+    }
 }
