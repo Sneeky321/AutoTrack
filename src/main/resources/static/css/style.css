@@ -498,3 +498,34 @@ a {
     opacity: 0.9;
 }
 
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.vehicles-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.vehicles-table th,
+.vehicles-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.vehicles-table th {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.vehicles-table td {
+    color: var(--text-primary);
+}
+
+.vehicles-table tr:last-child td {
+    border-bottom: none;
+}

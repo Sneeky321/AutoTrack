@@ -160,6 +160,56 @@ function updateVehiclesList(vehicles){
     });
 }
 
+async function loadVehicles(){
+    try {
+        const response = await fetch("/api/vehicles");
+
+        if(!response.ok){
+            throw new Error("Failed to load vehicles");
+        }
+
+        const vehicles = await response.json();
+
+        updateAllVehiclesList(vehicles);
+    } catch(error){
+        console.error("Vehicles loading error:", error);
+    }
+}
+
+function updateAllVehiclesList(vehicles){
+    const vehiclesList = document.getElementById("all-vehicles-list");
+    const vehicleCount = document.getElementById("vehicle-count");
+
+    vehiclesList.innerHTML = "";
+    vehicleCount.textContent = `${vehicles.length} vehicles`;
+
+    if(vehicles.length === 0){
+        vehiclesList.innerHTML = `
+            <tr>
+                <td colspan="5">No vehicles added yet.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    vehicles.forEach(vehicle => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${vehicle.brand} ${vehicle.model}</td>
+            <td>${vehicle.registrationNumber}</td>
+            <td>${vehicle.productionYear}</td>
+            <td>${vehicle.currentMileage.toLocaleString("en-GB")} km</td>
+            <td>
+                <button class="action-button edit-button">Edit</button>
+                <button class="action-button delete-button">Delete</button>
+            </td>
+        `;
+
+        vehiclesList.appendChild(row);
+    });
+}
+
 function formatMonth(month){
     const [year, monthNumber] = month.split("-");
 
@@ -175,6 +225,7 @@ function formatCurrency(amount) {
 }
 
 loadDashboard();
+loadVehicles();
 
 const navigationLinks = document.querySelectorAll(".nav-link");
 const pageViews = document.querySelectorAll(".page-view");
