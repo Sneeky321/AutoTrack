@@ -172,6 +172,7 @@ async function loadVehicles(){
 
         updateAllVehiclesList(vehicles);
         populateServiceVehicleOptions(vehicles);
+        populateReminderVehicleOptions(vehicles);
 
     } catch(error){
         console.error("Vehicles loading error:", error);
@@ -357,6 +358,241 @@ async function deleteServiceRecord(recordId) {
     }
 }
 
+function populateReminderVehicleOptions(vehicles) {
+    const vehicleSelect = document.getElementById("reminder-vehicle");
+    const filterSelect = document.getElementById("reminder-filter");
+
+    vehicleSelect.innerHTML = `
+        <option value="">Select vehicle</option>
+    `;
+
+    filterSelect.innerHTML = `
+        <option value="">All vehicles</option>
+    `;
+
+    vehicles.forEach(vehicle => {
+       const vehicleName = `${vehicle.brand} ${vehicle.model} (${vehicle.registrationNumber})`;
+
+       const formOption = document.createElement("option");
+       formOption.value = vehicle.id;
+       formOption.textContent = vehicleName;
+
+       const filterOption = document.createElement("option");
+       filterOption.value = vehicle.id;
+       filterOption.textContent = vehicleName;
+
+       vehicleSelect.appendChild(formOption);
+       filterSelect.appendChild(filterOption);
+    });
+
+    loadAllReminders();
+}
+
+async function loadAllReminders() {
+    try {
+        const selectedVehicleId =
+            document.getElementById("reminder-filter").value;
+
+        const vehicleResponse = await fetch("/api/vehicles");
+
+        if(!vehicleResponse.ok){
+            throw new Error("Failed to load vehicles");
+        }
+
+        const vehicles = await vehicleResponse.json();
+
+        let reminders = [];
+
+        if(selectedVehicleId){
+            const response = await fetch(
+                `/api/vehicles/${selectedVehicleId}/reminders`
+            );
+
+            if(!response.ok){
+                throw new Error("Failed to load reminders");
+            }
+
+            reminders = await response.json();
+
+        } else {
+            const requests = vehicles.map(async vehicle => {
+                const response = await fetch(
+                    `/api/vehicles/${vehicle.id}/reminders`
+                );
+
+                if(!response.ok){
+                    throw new Error("Failed to load reminders");
+                }
+
+                return await response.json();
+            });
+
+            const reminderLists = await Promise.all(requests);
+            reminders = reminderLists.flat();
+        }
+
+        updateAllRemindersList(reminders, vehicles);
+
+    } catch (error) {
+        console.error("Reminders loading error:", error);
+    }
+}
+
+function updateAllRemindersList(reminders, vehicles) {
+    const remindersList = document.getElementById("reminders-table-list");
+
+    remindersList.innerHTML = "";
+
+    if (reminders.length === 0) {
+        remindersList.innerHTML = `
+            <tr>
+                <td colspan="6">No reminders found.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    reminders.forEach(reminder => {
+        const vehicle = vehicles.find(
+            item => item.id === reminder.vehicleId
+        );
+
+        const status = reminder.completed
+            ? "Completed"
+            : reminder.requiredAttention
+                ? "Requires Attention"
+                : "Upcoming";
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${reminder.title}</td>
+            <td>${vehicle ? `${vehicle.brand} ${vehicle.model}` : "Unknown"}</td>
+            <td>${reminder.dueDate || "—"}</td>
+            <td>${reminder.dueMileage
+            ? reminder.dueMileage.toLocaleString("en-GB") + " km"
+            : "—"}</td>
+            <td>${status}</td>
+            <td>
+                <button class="action-button edit-button"
+                        onclick="editReminder(${reminder.id})">
+                    Edit
+                </button>
+                <button class="action-button delete-button"
+                        onclick="deleteReminder(${reminder.id})">
+                    Delete
+                </button>
+                
+                ${!reminder.completed ? `
+                    <button class="action-button complete-button"
+                            onclick="completeReminder(${reminder.id})">
+                        Complete
+                    </button>
+                ` : ""}
+            </td>
+        `;
+
+        remindersList.appendChild(row);
+    });
+}
+
+function closeReminderForm(){
+    reminderFormContainer.hidden = true;
+
+    reminderForm.reset();
+
+    editingReminderId = null;
+
+    document.getElementById("reminder-form-title").textContent = "Add Reminder";
+    document.getElementById("save-reminder-button").textContent = "Save Reminder";
+    document.getElementById("reminder-form-error").textContent = "";
+}
+
+async function editReminder(reminderId) {
+    try {
+        const response = await fetch(`/api/reminders/${reminderId}`);
+
+        if (!response.ok) {
+            throw new Error("Failed to load reminder");
+        }
+
+        const reminder = await response.json();
+
+        editingReminderId = reminderId;
+
+        document.getElementById("reminder-vehicle").value = reminder.vehicleId;
+        document.getElementById("reminder-title").value = reminder.title;
+        document.getElementById("reminder-date").value = reminder.dueDate || "";
+        document.getElementById("reminder-mileage").value = reminder.dueMileage || "";
+        document.getElementById("reminder-description").value = reminder.description || "";
+
+        document.getElementById("reminder-form-title").textContent = "Edit Reminder";
+        document.getElementById("save-reminder-button").textContent = "Update Reminder";
+        document.getElementById("reminder-form-error").textContent = "";
+
+        reminderFormContainer.hidden = false;
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function deleteReminder(reminderId) {
+    const confirmed = confirm("Are you sure you want to delete this reminder?");
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/reminders/${reminderId}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to delete reminder");
+        }
+
+        await loadAllReminders();
+        await loadDashboard();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function completeReminder(reminderId) {
+    try {
+        const response = await fetch(`/api/reminders/${reminderId}`);
+
+        if (!response.ok) {
+            throw new Error("Failed to load reminder");
+        }
+
+        const reminder = await response.json();
+
+        reminder.completed = true;
+
+        const updateResponse = await fetch(`/api/reminders/${reminderId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(reminder)
+        });
+
+        if (!updateResponse.ok) {
+            throw new Error("Failed to complete reminder");
+        }
+
+        await loadAllReminders();
+        await loadDashboard();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
 function updateAllVehiclesList(vehicles){
     const vehiclesList = document.getElementById("all-vehicles-list");
     const vehicleCount = document.getElementById("vehicle-count");
@@ -476,7 +712,7 @@ function formatCurrency(amount) {
 loadDashboard();
 loadVehicles();
 
-const navigationLinks = document.querySelectorAll(".nav-link");
+const navigationLinks = document.querySelectorAll(".nav-link, .view-all");
 const pageViews = document.querySelectorAll(".page-view");
 
 navigationLinks.forEach(link => {
@@ -489,11 +725,12 @@ navigationLinks.forEach(link => {
             view.hidden = view.id !== `${selectedView}-view`;
         });
 
-        navigationLinks.forEach(navLink => {
-            navLink.classList.remove("active");
+        document.querySelectorAll(".nav-link").forEach(navLink => {
+            navLink.classList.toggle(
+                "active",
+                navLink.dataset.view === selectedView
+            );
         });
-
-        link.classList.add("active");
     });
 });
 
@@ -651,4 +888,86 @@ serviceForm.addEventListener("submit", async event => {
    } catch (error) {
        errorElement.textContent = error.message;
    }
+});
+
+const reminderFilter = document.getElementById("reminder-filter");
+
+reminderFilter.addEventListener("change", loadAllReminders);
+
+let editingReminderId = null;
+
+const addReminderButton = document.getElementById("add-reminder-btn");
+const reminderFormContainer = document.getElementById("reminder-form-container");
+const reminderForm = document.getElementById("reminder-form");
+
+addReminderButton.addEventListener("click", () => {
+    editingReminderId = null;
+
+    reminderForm.reset();
+
+    document.getElementById("reminder-form-title").textContent = "Add Reminder";
+    document.getElementById("save-reminder-button").textContent = "Save Reminder";
+    document.getElementById("reminder-form-error").textContent = "";
+
+    reminderFormContainer.hidden = false;
+});
+
+document.getElementById("close-reminder-form")
+    .addEventListener("click", closeReminderForm);
+
+document.getElementById("cancel-reminder-form")
+    .addEventListener("click", closeReminderForm);
+
+reminderForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const vehicleId = document.getElementById("reminder-vehicle").value;
+    const dueDate = document.getElementById("reminder-date").value;
+    const dueMileage = document.getElementById("reminder-mileage").value;
+    const errorElement = document.getElementById("reminder-form-error");
+
+    if (!dueDate && !dueMileage) {
+        errorElement.textContent = "Due date or due mileage must be provided.";
+        return;
+    }
+
+    const reminder = {
+        vehicleId: Number(vehicleId),
+        title: document.getElementById("reminder-title").value,
+        description: document.getElementById("reminder-description").value,
+        dueDate: dueDate || null,
+        dueMileage: dueMileage ? Number(dueMileage) : null,
+        completed: false
+    };
+
+    try {
+        const isEditing = editingReminderId !== null;
+
+        const url = isEditing
+            ? `/api/reminders/${editingReminderId}`
+            : `/api/vehicles/${vehicleId}/reminders`;
+
+        const method = isEditing ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(reminder)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || "Failed to save reminder");
+        }
+
+        closeReminderForm();
+
+        await loadAllReminders();
+        await loadDashboard();
+
+    } catch (error) {
+        errorElement.textContent = error.message;
+    }
 });

@@ -733,3 +733,56 @@ a {
     background: var(--bg-secondary);
     color: var(--text-primary);
 }
+
+.reminder-form-container {
+    width: 95%;
+    margin: 0 auto 25px auto;
+}
+
+.reminders-page > .panel {
+    padding: 25px;
+    margin-top: 0;
+    width: 95%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.reminders-page .page-header {
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.reminders-page .panel-header .form-group {
+    min-width: 200px;
+}
+
+.reminders-page .form-group select {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+.reminders-page .form-group select:focus {
+    border-color: var(--accent);
+}
+
+.reminders-page .form-group select option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.complete-button {
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--success);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.complete-button:hover {
+    background: rgba(52, 211, 153, 0.2);
+}

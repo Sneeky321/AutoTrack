@@ -89,7 +89,7 @@
                     <section class="panel reminders-panel">
                         <div class="panel-header">
                             <h2>Reminders</h2>
-                            <a href="#">View all</a>
+                            <a href="#" class="view-all" data-view="reminders">View All</a>
                         </div>
                         <div id="reminders-list"></div>
                     </section>
@@ -98,7 +98,7 @@
                 <section class="panel vehicles-panel">
                     <div class="panel-header">
                         <h2>Your Vehicles</h2>
-                        <a href="#">View all</a>
+                        <a href="#" class="view-all" data-view="vehicles">View All</a>
                     </div>
                     <div id="vehicles-list"></div>
                 </section>
@@ -291,6 +291,102 @@
                             </thead>
 
                             <tbody id="service-records-list"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="reminders-page page-view" id="reminders-view" hidden>
+                <div class="page-header">
+                    <div>
+                        <h2>Maintenance Reminders</h2>
+                        <p>Keep track of upcoming maintenance and never miss an important service.</p>
+                    </div>
+
+                    <button id="add-reminder-btn" class="primary-button">
+                        + Add Reminder
+                    </button>
+                </div>
+
+                <div class="reminder-form-container" id="reminder-form-container" hidden>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2 id="reminder-form-title">Add Reminder</h2>
+                            <button type="button" id="close-reminder-form" class="close-button">
+                                &times;
+                            </button>
+                        </div>
+
+                        <form id="reminder-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="reminder-vehicle">Vehicle</label>
+                                    <select id="reminder-vehicle" name="vehicleId" required>
+                                        <option value="">Select vehicle</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="reminder-title">Title</label>
+                                    <input type="text" id="reminder-title" name="title" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="reminder-date">Due Date</label>
+                                    <input type="date" id="reminder-date" name="dueDate">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="reminder-mileage">Due Mileage (km)</label>
+                                    <input type="number" id="reminder-mileage"
+                                           name="dueMileage" min="1">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="reminder-description">Description</label>
+                                    <input type="text" id="reminder-description"
+                                           name="description">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" id="cancel-reminder-form"
+                                        class="secondary-button">Cancel</button>
+                                <button type="submit" id="save-reminder-button"
+                                        class="primary-button">Save Reminder</button>
+                            </div>
+
+                            <p id="reminder-form-error" class="form-error"></p>
+                        </form>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>All Reminders</h2>
+
+                        <div class="form-group">
+                            <label for="reminder-filter">Filter by vehicle</label>
+                            <select id="reminder-filter">
+                                <option value="">All vehicles</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="vehicles-table">
+                            <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Vehicle</th>
+                                <th>Due Date</th>
+                                <th>Due Mileage</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+
+                            <tbody id="reminders-table-list"></tbody>
                         </table>
                     </div>
                 </section>
