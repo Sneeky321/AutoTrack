@@ -676,3 +676,60 @@ a {
     border-color: var(--danger);
     color: var(--danger);
 }
+
+.service-form-container {
+    width: 95%;
+    margin: 0 auto 25px auto;
+}
+
+.service-history-page > .panel {
+    padding: 25px;
+    margin-top: 0;
+    width: 95%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.service-history-page .page-header {
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.service-history-page .panel-header .form-group {
+    min-width: 200px;
+}
+
+.service-history-page .panel-header select {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+}
+
+.service-history-page .panel-header select:focus {
+    border-color: var(--accent);
+}
+
+.service-history-page .form-group select {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+.service-history-page .form-group select:focus {
+    border-color: var(--accent);
+}
+
+.service-history-page .form-group select option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}

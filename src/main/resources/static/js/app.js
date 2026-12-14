@@ -171,8 +171,189 @@ async function loadVehicles(){
         const vehicles = await response.json();
 
         updateAllVehiclesList(vehicles);
+        populateServiceVehicleOptions(vehicles);
+
     } catch(error){
         console.error("Vehicles loading error:", error);
+    }
+}
+
+function populateServiceVehicleOptions(vehicles) {
+    const vehicleSelect = document.getElementById("service-vehicle");
+    const filterSelect = document.getElementById("service-filter");
+
+    vehicleSelect.innerHTML = `
+        <option value="">Select vehicle</option>
+    `;
+
+    filterSelect.innerHTML = `
+        <option value="">All vehicles</option>
+    `;
+
+    vehicles.forEach(vehicle => {
+       const vehicleName = `${vehicle.brand} ${vehicle.model} (${vehicle.registrationNumber})`;
+
+       const formOption = document.createElement("option");
+       formOption.value = vehicle.id;
+       formOption.textContent = vehicleName;
+
+       const filterOption = document.createElement("option");
+       filterOption.value = vehicle.id;
+       filterOption.textContent = vehicleName;
+
+       vehicleSelect.appendChild(formOption);
+       filterSelect.appendChild(filterOption);
+
+       loadServiceRecords();
+    });
+}
+
+async function loadServiceRecords(){
+    try {
+        const selectedVehicleId =
+            document.getElementById("service-filter").value;
+
+        let vehicles;
+
+        const vehicleResponse = await fetch("/api/vehicles");
+
+        if(!vehicleResponse.ok){
+            throw new Error("Failed to load vehicles");
+        }
+
+        vehicles = await vehicleResponse.json();
+
+        let serviceRecords = [];
+
+        if(selectedVehicleId){
+            const response = await fetch(
+                `/api/vehicles/${selectedVehicleId}/service-records`
+            );
+
+            if(!response.ok){
+                throw new Error("Failed to load service records");
+            }
+
+            serviceRecords = await response.json();
+
+        } else {
+            const requests = vehicles.map(async vehicle => {
+                const response = await fetch(
+                    `/api/vehicles/${vehicle.id}/service-records`
+                );
+
+                if(!response.ok){
+                    throw new Error("Failed to load service records");
+                }
+
+                return await response.json();
+            });
+
+            const recordLists = await Promise.all(requests);
+            serviceRecords = recordLists.flat();
+        }
+
+        updateServiceRecordsList(serviceRecords, vehicles);
+
+    } catch (error){
+        console.error("Service records loading error:", error);
+    }
+}
+
+function updateServiceRecordsList(records, vehicles) {
+    const recordsList = document.getElementById("service-records-list");
+
+    recordsList.innerHTML = "";
+
+    if(records.length === 0){
+        recordsList.innerHTML = `
+            <tr>
+                <td colspan="6">No service records found.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    records.forEach(record => {
+       const vehicle = vehicles.find(
+           item => item.id === record.vehicleId
+       );
+
+       const row = document.createElement("tr");
+
+       row.innerHTML = `
+            <td>${record.serviceDate}</td>
+            <td>${record.title}</td>
+            <td>${vehicle ? `${vehicle.brand} ${vehicle.model}` : "Unknown"}</td>
+            <td>${record.mileage.toLocaleString("en-GB")} km</td>
+            <td>${formatCurrency(record.cost)}</td>
+            <td>
+                <button class="action-button edit-button"
+                        onclick="editServiceRecord(${record.id})">
+                    Edit
+                </button>
+                <button class="action-button delete-button"
+                        onclick="deleteServiceRecord(${record.id})">
+                    Delete
+                </button>
+            </td>
+       `;
+
+       recordsList.appendChild(row);
+    });
+}
+
+async function editServiceRecord(recordId) {
+    try {
+        const response = await fetch(`/api/service-records/${recordId}`);
+
+        if(!response.ok){
+            throw new Error("Failed to load service record");
+        }
+
+        const record = await response.json();
+
+        editingServiceRecordId = recordId;
+
+        document.getElementById("service-vehicle").value = record.vehicleId;
+        document.getElementById("service-title").value = record.title;
+        document.getElementById("service-date").value = record.serviceDate;
+        document.getElementById("service-mileage").value = record.mileage;
+        document.getElementById("service-cost").value = record.cost;
+        document.getElementById("service-description").value = record.description || "";
+
+        document.getElementById("service-form-title").textContent = "Edit Service Record";
+        document.getElementById("save-service-button").textContent = "Update Record";
+        document.getElementById("service-form-error").textContent = "";
+
+        serviceFormContainer.hidden = false;
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function deleteServiceRecord(recordId) {
+    const confirmed = confirm("Are you sure you want to delete this service record?");
+
+    if(!confirmed){
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/service-records/${recordId}`, {
+           method: "DELETE"
+        });
+
+        if(!response.ok){
+            throw new Error("Failed to delete service record");
+        }
+
+        await loadServiceRecords();
+        await loadDashboard();
+
+    } catch (error) {
+        alert(error.message);
     }
 }
 
@@ -386,4 +567,88 @@ vehicleForm.addEventListener("submit", async event => {
     } catch (error) {
         vehicleFormError.textContent = error.message;
     }
+});
+
+const serviceFilter = document.getElementById("service-filter");
+
+serviceFilter.addEventListener("change", loadServiceRecords);
+
+let editingServiceRecordId = null;
+
+const addServiceRecordButton = document.getElementById("add-service-record-btn");
+const serviceFormContainer = document.getElementById("service-form-container");
+const serviceForm = document.getElementById("service-form");
+
+addServiceRecordButton.addEventListener("click", () => {
+   editingServiceRecordId = null;
+
+   serviceForm.reset();
+
+   document.getElementById("service-form-title").textContent = "Add Service Record";
+   document.getElementById("save-service-button").textContent = "Save Record";
+   document.getElementById("service-form-error").textContent = "";
+
+   serviceFormContainer.hidden = false;
+});
+
+function closeServiceForm() {
+    serviceFormContainer.hidden = true;
+
+    serviceForm.reset();
+
+    editingServiceRecordId = null;
+
+    document.getElementById("service-form-title").textContent = "Add Service Record";
+    document.getElementById("save-service-button").textContent = "Save Record";
+    document.getElementById("service-form-error").textContent ="";
+}
+
+document.getElementById("close-service-form").addEventListener("click", closeServiceForm);
+document.getElementById("cancel-service-form").addEventListener("click", closeServiceForm);
+
+serviceForm.addEventListener("submit", async event => {
+   event.preventDefault();
+
+   const vehicleId = document.getElementById("service-vehicle").value;
+   const errorElement = document.getElementById("service-form-error");
+
+   const serviceRecord = {
+       vehicleId: Number(vehicleId),
+       title: document.getElementById("service-title").value,
+       description: document.getElementById("service-description").value,
+       serviceDate: document.getElementById("service-date").value,
+       mileage: Number(document.getElementById("service-mileage").value),
+       cost: Number(document.getElementById("service-cost").value)
+   };
+
+   try {
+       const isEditing = editingServiceRecordId !== null;
+
+       const url = isEditing
+           ? `/api/service-records/${editingServiceRecordId}`
+           : `/api/vehicles/${vehicleId}/service-records`;
+
+       const method = isEditing ? "PUT" : "POST";
+
+       const response = await fetch(url, {
+           method: method,
+           headers: {
+               "Content-Type": "application/json"
+           },
+           body: JSON.stringify(serviceRecord)
+       });
+
+       if(!response.ok){
+           const error = await response.json();
+           throw new Error(error.message || "Failed to save service record");
+       }
+
+       closeServiceForm();
+
+       await loadServiceRecords();
+       await loadDashboard();
+
+   } catch (error) {
+       errorElement.textContent = error.message;
+   }
 });
